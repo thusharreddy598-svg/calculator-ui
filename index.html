@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+      font-family: Arial, sans-serif;
+    }
+    .calculator {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      width: 320px;
+    }
+    .display {
+      background: #444;
+      color: #fff;
+      font-size: 2rem;
+      padding: 10px;
+      border-radius: 5px;
+      text-align: right;
+      margin-bottom: 15px;
+      min-height: 50px;
+      user-select: none;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 5px;
+      background: #555;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #777;
+    }
+    button.operator {
+      background: #f57c00;
+    }
+    button.operator:hover {
+      background: #fb8c00;
+    }
+    button.equal {
+      background: #4caf50;
+      grid-column: span 2;
+    }
+    button.equal:hover {
+      background: #66bb6a;
+    }
+    button.clear {
+      background: #d32f2f;
+    }
+    button.clear:hover {
+      background: #e53935;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="buttons">
+      <button class="clear">C</button>
+      <button class="operator">÷</button>
+      <button class="operator">×</button>
+      <button class="operator">−</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator">+</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="equal">=</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>0</button>
+      <button>.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('button');
+    let currentInput = '';
+    let lastInput = '';
+    
+    function updateDisplay(value) {
+      display.textContent = value || '0';
+    }
+
+    function calculate(expression) {
+      // Replace special operators with JS operators
+      expression = expression.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-');
+      try {
+        let result = eval(expression);
+        return result;
+      } catch {
+        return 'Error';
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const btnText = button.textContent;
+
+        if (button.classList.contains('clear')) {
+          currentInput = '';
+          updateDisplay(currentInput);
+          return;
+        }
+
+        if (button.classList.contains('equal')) {
+          const result = calculate(currentInput);
+          currentInput = result.toString();
+          updateDisplay(currentInput);
+          return;
+        }
+
+        if (button.classList.contains('operator')) {
+          // Prevent multiple operators in a row
+          if (currentInput === '') return;
+          const lastChar = currentInput.slice(-1);
+          if ('÷×−+'.includes(lastChar)) {
+            currentInput = currentInput.slice(0, -1);
+          }
+          currentInput += btnText;
+          updateDisplay(currentInput);
+          return;
+        }
+
+        // Handle decimal point
+        if (btnText === '.') {
+          // Don't allow multiple decimals in the current number
+          const parts = currentInput.split(/[\÷\×\−\+]/);
+          if (parts[parts.length - 1].includes('.')) return;
+        }
+
+        currentInput += btnText;
+        updateDisplay(currentInput);
+      });
+    });
+  </script>
+
+</body>
+</html>
